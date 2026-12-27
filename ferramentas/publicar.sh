@@ -3,7 +3,8 @@
 # (.cpanel.yml), a partir da raiz do repositório:
 #   site/ -> ~/public_html        app/ -> ~/autosolutions-app
 # Em ~/garc-conteudos só esconde as notícias retiradas do site (NOTICIAS_RETIRADAS, mais abaixo);
-# não toca no dados.txt, nas outras notícias nem no config.php da aplicação.
+# não toca no dados.txt nem nas outras notícias. No config.php da aplicação só troca o nome antigo
+# dos emails pela marca AutoSolutions, se ainda lá estiver o valor de origem (MARCA, mais abaixo).
 set -u
 umask 022
 DESTINO="$HOME/public_html"
@@ -37,6 +38,15 @@ for n in "${NOTICIAS_RETIRADAS[@]}"; do
     if [ -e "$NOTICIAS/_$n" ]; then rm -f "$NOTICIAS/$n"; else mv "$NOTICIAS/$n" "$NOTICIAS/_$n"; fi
   fi
 done
+
+# Marca nos emails (dezembro de 2026): a AutoSolutions passa a ser a marca principal e a GARC fica no
+# rodapé do site. No config.php só se trocam os dois valores de origem antigos do nome e do remetente;
+# um nome escolhido à mão no servidor fica como está.
+CONFIG="$APP/config.php"
+if [ -f "$CONFIG" ] && grep -q "=> 'GARC – Soluções Técnicas" "$CONFIG"; then
+  sed -i -e "s/'nome' => 'GARC – Soluções Técnicas'/'nome' => 'AutoSolutions'/" \
+         -e "s/'email_de' => 'GARC – Soluções Técnicas </'email_de' => 'AutoSolutions </" "$CONFIG"
+fi
 
 # Alguns alojamentos recusam correr PHP em ficheiros ou pastas com escrita para o grupo ou para
 # outros (erro 500). Tira-se essa permissão a tudo o que está dentro de public_html e da aplicação.

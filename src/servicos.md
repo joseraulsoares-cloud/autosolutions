@@ -226,7 +226,7 @@ Para situações em que uma simples leitura de avarias não é suficiente.
 
 ## Serviços Profissionais B2B – Oficinas & Preparadores
 
-A GARC disponibiliza uma estrutura de apoio técnico especializada para oficinas, eletricistas auto e profissionais de eletrónica automóvel.
+A AutoSolutions disponibiliza uma estrutura de apoio técnico especializada para oficinas, eletricistas auto e profissionais de eletrónica automóvel.
 
 **Serviços para profissionais:**
 
@@ -245,7 +245,7 @@ As oficinas podem enviar as unidades eletrónicas para análise e intervenção,
 
 ---
 
-**GARC – Soluções Técnicas**
+**AutoSolutions & Consulting**
 
 Eletrónica automóvel | ECU & TCU | Clonagem | Reparação | Programação | Diagnóstico avançado
 

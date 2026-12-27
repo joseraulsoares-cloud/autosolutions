@@ -13,14 +13,14 @@ return [
     // Endereço público do site, sem barra no fim
     'site_url' => 'https://www.autosolutions.pt',
 
-    // Nome usado nos emails enviados pelo site
-    'nome' => 'GARC – Soluções Técnicas',
+    // Nome usado nos emails enviados pelo site (a marca)
+    'nome' => 'AutoSolutions',
 
     // Emails com acesso ao painel de administração, separados por vírgulas
     'admin_emails' => 'fileservice@autosolutions.pt',
 
     // Remetente dos emails (conta de email criada no cPanel)
-    'email_de' => 'GARC – Soluções Técnicas <fileservice@autosolutions.pt>',
+    'email_de' => 'AutoSolutions <fileservice@autosolutions.pt>',
 
     // Destino das mensagens do formulário de contacto (vazio = primeiro email de administração)
     'email_contacto' => '',

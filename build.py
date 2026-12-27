@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera o site estático da GARC.
+"""Gera o site www.autosolutions.pt (marca AutoSolutions; a GARC – Soluções Técnicas aparece no rodapé).
 
     python3 build.py
 
@@ -18,11 +18,14 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 
+# Marca (decisão do Raul): a AutoSolutions é a marca principal (cabeçalho, títulos, textos, mensagens);
+# a empresa, GARC, aparece só no rodapé e nas páginas legais, onde a lei obriga a identificá-la.
 COMPANY = "GARC – Soluções Técnicas"
 FIRMA = "GARC – Soluções Técnicas, Unipessoal Lda"
-MARCA = "GARC – AutoSolutions & Consulting"  # texto do logótipo
-# Logótipo do cabeçalho em SVG (gerado por ferramentas/logo/compor.py): versão larga, com o lema,
-# e versão curta para ecrãs estreitos. As cores vêm das variáveis --logo-* do styles.css.
+MARCA = "AutoSolutions & Consulting"  # texto do logótipo do cabeçalho
+MARCA_CURTA = "AutoSolutions"         # títulos das páginas e textos
+# Logótipo do cabeçalho em SVG (gerado por ferramentas/logo/compor.py): o símbolo com «AutoSolutions &
+# Consulting» e, nos ecrãs estreitos, só com «AutoSolutions». As cores vêm das variáveis --logo-* do styles.css.
 LOGO_CABECALHO = (SRC / "logo-cabecalho.html").read_text(encoding="utf-8").strip()
 YEAR = "2026"
 UPDATED = ("2026-11-01", "1 de novembro de 2026")
@@ -204,7 +207,7 @@ def whatsapp_digitos():
     return digits
 
 
-def whatsapp_url(texto="Olá! Tenho uma questão sobre os serviços da GARC."):
+def whatsapp_url(texto="Olá! Tenho uma questão sobre os serviços da AutoSolutions."):
     return f"https://wa.me/{whatsapp_digitos()}?text={quote(texto)}"
 
 
@@ -579,19 +582,18 @@ def seccoes_reservadas():
 
 def body_sobre(preview):
     """Página «Sobre»: só informação sobre a empresa, sem botões. Texto aprovado para já; o Raul vai revê-lo."""
-    return page_head("Sobre a GARC") + f"""
+    return page_head("Sobre a AutoSolutions") + f"""
 <section class="section">
   <div class="wrap about">
     <div class="about-text">
-      <p>A GARC está no mercado desde {DADOS['desde']} e dedica-se hoje à eletrónica automóvel: ficheiros de calibração, diagnóstico avançado e apoio técnico a oficinas.</p>
+      <p>A AutoSolutions dedica-se à eletrónica automóvel: ficheiros de calibração, diagnóstico avançado e apoio técnico a oficinas, com a experiência de uma empresa que está no mercado desde {DADOS['desde']}.</p>
       <p>Conhecemos o motor e a eletrónica por dentro, da teoria à bancada. Quem nos envia uma leitura fala diretamente com quem a vai trabalhar, sem intermediários.</p>
       <p>Cada ficheiro é feito para aquela viatura, aquela ECU e aquela leitura, e é verificado antes de seguir. Ganhar potência não pode custar o motor nem a caixa: trabalhamos dentro dos limites mecânicos de cada conjunto.</p>
       <p>Resposta rápida, trabalho explicado e apoio até o carro sair da oficina.</p>
       <p class="assinatura">Engenharia ao serviço da oficina.</p>
     </div>
     <dl class="spec">
-      <div><dt>Empresa</dt><dd>{esc(FIRMA)}</dd></div>
-      <div><dt>No mercado</dt><dd>{desde_html()}</dd></div>
+      <div><dt>Empresa no mercado</dt><dd>{desde_html()}</dd></div>
       <div><dt>Clientes</dt><dd>Oficinas e profissionais do setor automóvel</dd></div>
       <div><dt>Leituras</dt><dd>OBD, bancada e boot</dd></div>
     </dl>
@@ -1320,7 +1322,7 @@ def body_noticias(preview):
         lista = "<?= isset($garc_noticias) ? $garc_noticias : '<p class=\"muted\">Ainda não há notícias.</p>' ?>"
     else:
         lista = noticias_html_origem()
-    return page_head("Notícias", "Notas técnicas para oficinas e novidades da GARC.") + f"""
+    return page_head("Notícias", "Notas técnicas para oficinas e novidades da AutoSolutions.") + f"""
 
 <section class="section">
   <div class="wrap">
@@ -1408,39 +1410,39 @@ def body_404(preview):
 # ---------------------------------------------------------------- montagem
 
 PAGES = [
-    {"file": "index.html", "nav": "inicio", "title": COMPANY,
-     "desc": "Eletrónica automóvel e diagnóstico para oficinas: ficheiros de calibração entregues em menos de 2 horas, diagnóstico avançado e apoio técnico. GARC – AutoSolutions & Consulting, desde 2001.",
+    {"file": "index.html", "nav": "inicio", "title": MARCA,
+     "desc": "Eletrónica automóvel e diagnóstico para oficinas: ficheiros de calibração entregues em menos de 2 horas, diagnóstico avançado e apoio técnico. AutoSolutions & Consulting, com a experiência de uma empresa no mercado desde 2001.",
      "body": body_index, "whatsapp": False},
-    {"file": "servicos.html", "nav": "servicos", "title": f"Serviços | {COMPANY}",
+    {"file": "servicos.html", "nav": "servicos", "title": f"Serviços | {MARCA_CURTA}",
      "desc": "Programação, clonagem e reparação de módulos, ficheiros ECU/TCU e diagnóstico avançado, para oficinas e profissionais de eletrónica automóvel.",
      "body": body_servicos, "php": True},
-    {"file": "area-cliente.html", "nav": "area-cliente", "title": f"Área de cliente | {COMPANY}",
+    {"file": "area-cliente.html", "nav": "area-cliente", "title": f"Área de cliente | {MARCA_CURTA}",
      "desc": "Envie ficheiros, acompanhe pedidos e consulte o saldo de tokens.",
      "body": body_area_cliente, "noindex": True, "scripts": ["assets/app.js", "assets/portal.js"]},
-    {"file": "admin.html", "nav": "", "title": f"Administração | {COMPANY}",
+    {"file": "admin.html", "nav": "", "title": f"Administração | {MARCA_CURTA}",
      "desc": "Painel de administração da área de cliente.",
      "body": body_admin, "noindex": True, "scripts": ["assets/app.js", "assets/admin.js"], "whatsapp": False},
     # Loja oculta por agora: a página não é gerada nem aparece no menu. Para a mostrar, tirar "oculta"
     # e voltar a pôr ("loja", "", "Loja", "loja") em NAV.
-    {"file": "loja.html", "nav": "loja", "title": f"Loja | {COMPANY}",
-     "desc": "Produtos para oficinas da GARC – Soluções Técnicas.",
+    {"file": "loja.html", "nav": "loja", "title": f"Loja | {MARCA_CURTA}",
+     "desc": "Produtos para oficinas da AutoSolutions.",
      "body": body_loja, "oculta": True},
-    {"file": "noticias.html", "nav": "noticias", "title": f"Notícias | {COMPANY}",
-     "desc": "Notas técnicas para oficinas e novidades da GARC – Soluções Técnicas.",
+    {"file": "noticias.html", "nav": "noticias", "title": f"Notícias | {MARCA_CURTA}",
+     "desc": "Notas técnicas para oficinas e novidades da AutoSolutions.",
      "body": body_noticias, "php": True, "php_extra": "$garc_noticias = garc_noticias_html();"},
-    {"file": "sobre.html", "nav": "sobre", "title": f"Sobre | {COMPANY}",
-     "desc": "A GARC está no mercado desde 2001 e dedica-se à eletrónica automóvel: ficheiros de calibração, diagnóstico avançado e apoio técnico a oficinas.",
+    {"file": "sobre.html", "nav": "sobre", "title": f"Sobre | {MARCA_CURTA}",
+     "desc": "A AutoSolutions dedica-se à eletrónica automóvel: ficheiros de calibração, diagnóstico avançado e apoio técnico a oficinas, com a experiência de uma empresa no mercado desde 2001.",
      "body": body_sobre, "whatsapp": False, "php": True},
-    {"file": "contacto.html", "nav": "contacto", "title": f"Contacto | {COMPANY}",
-     "desc": "Envie uma mensagem à GARC – Soluções Técnicas pelo formulário de contacto.",
+    {"file": "contacto.html", "nav": "contacto", "title": f"Contacto | {MARCA_CURTA}",
+     "desc": "Envie uma mensagem à AutoSolutions pelo formulário de contacto.",
      "body": body_contacto, "whatsapp": False},
-    {"file": "privacidade.html", "nav": "", "title": f"Política de privacidade | {COMPANY}",
-     "desc": "Política de privacidade da GARC – Soluções Técnicas.",
+    {"file": "privacidade.html", "nav": "", "title": f"Política de privacidade | {MARCA_CURTA}",
+     "desc": "Política de privacidade do site da AutoSolutions.",
      "body": body_privacidade},
-    {"file": "termos.html", "nav": "", "title": f"Termos de utilização | {COMPANY}",
-     "desc": "Termos de utilização do site da GARC – Soluções Técnicas.",
+    {"file": "termos.html", "nav": "", "title": f"Termos de utilização | {MARCA_CURTA}",
+     "desc": "Termos de utilização do site da AutoSolutions.",
      "body": body_termos, "php": True},
-    {"file": "404.html", "nav": "", "title": f"Página não encontrada | {COMPANY}",
+    {"file": "404.html", "nav": "", "title": f"Página não encontrada | {MARCA_CURTA}",
      "desc": "A página pedida não existe.",
      "body": body_404, "noindex": True, "site_only": True},
 ]
@@ -1572,7 +1574,7 @@ def aviso_mudanca(destino):
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url={esc(alvo)}">
-<title>{esc(COMPANY)}</title>
+<title>{esc(MARCA_CURTA)}</title>
 </head>
 <body>
 <p><a href="{esc(alvo)}">Continuar</a></p>

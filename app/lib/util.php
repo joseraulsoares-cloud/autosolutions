@@ -232,7 +232,7 @@ function site_url(): string
 
 function nome_site(): string
 {
-    return (string) (cfg('nome') ?: 'GARC – Soluções Técnicas');
+    return (string) (cfg('nome') ?: 'AutoSolutions');
 }
 
 // Pedidos POST só são aceites a partir de páginas do próprio site.

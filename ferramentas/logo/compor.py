@@ -56,8 +56,8 @@ def var(cor):
     return f'style="fill:var(--logo-{cor})"'
 
 
-def num(v):
-    return f"{v:.2f}".rstrip("0").rstrip(".")
+def num(v, casas=2):
+    return f"{v:.{casas}f}".rstrip("0").rstrip(".")
 
 
 # ---------------------------------------------------------------- logótipo completo
@@ -73,33 +73,64 @@ completo = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {x1 - x0 + 2 
 
 # ---------------------------------------------------------------- cabeçalho (marca + texto, na horizontal)
 mx0, my0, mx1, my1 = caixa(["marca"])
-px0, py0, px1, py1 = caixa(["palavra"])
 lx0, ly0, lx1, ly1 = caixa(["lema"])
-tx0, ty0, tx1, ty1 = caixa(["palavra", "lema"])
 MW, MH = mx1 - mx0, my1 - my0
 
 
-def lockup(texto_blocos, alt_marca, folga):
-    """Marca à esquerda com altura alt_marca; texto à direita, centrado na vertical."""
-    bx0, by0, bx1, by1 = caixa(texto_blocos)
-    th = by1 - by0
-    s = alt_marca / MH
-    mw = MW * s
-    H = max(alt_marca, th)
-    xt = mw + folga
-    yt = (H - th) / 2
-    ym = (H - alt_marca) / 2
-    usos = [f'<use href="#lg-marca" transform="translate(0 {num(ym)}) scale({num(s)})"/>']
-    for b in texto_blocos:
-        cx0, cy0, _, _ = caixa([b])
-        usos.append(f'<use href="#lg-{b}" transform="translate({num(xt + cx0 - bx0)} {num(yt + cy0 - by0)})"/>')
-    return num(xt + (bx1 - bx0)), num(H), "".join(usos)
+def grupos_de_colunas(bloco):
+    """Grupos de colunas com tinta num bloco (palavras e traços), em unidades do bloco.
+
+    As letras de uma palavra ficam a menos de 22% da altura do bloco umas das outras; entre palavras
+    e antes dos traços laterais o intervalo é maior. No lema dá: [traço, AutoSolutions, &, Consulting, traço].
+    """
+    bx0, by0, bx1, by1 = caixa([bloco])
+    w, h = bx1 - bx0, by1 - by0
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {num(w)} {num(h)}" width="{num(w)}" height="{num(h)}">'
+           f'<rect width="{num(w)}" height="{num(h)}" fill="#FFFFFF"/>{caminhos(bloco, hexa, (bx0, by0))}</svg>')
+    r = subprocess.run(["rsvg-convert", "-w", str(round(w))], input=svg.encode(), capture_output=True, check=True)
+    im = Image.open(io.BytesIO(r.stdout)).convert("L")
+    px = im.load()
+    cheias = [any(px[x, y] < 160 for y in range(im.height)) for x in range(im.width)]
+    escala = w / im.width
+    segs, x = [], 0
+    while x < len(cheias):
+        if cheias[x]:
+            s = x
+            while x < len(cheias) and cheias[x]:
+                x += 1
+            segs.append([s * escala, x * escala])
+        else:
+            x += 1
+    grupos = [segs[0][:]]
+    for s, e in segs[1:]:
+        if s - grupos[-1][1] < 0.22 * h:
+            grupos[-1][1] = e
+        else:
+            grupos.append([s, e])
+    return grupos
 
 
-TH = ty1 - ty0          # altura do texto com lema
-PH = py1 - py0          # altura da palavra GARC
-largo_w, largo_h, largo_usos = lockup(["palavra", "lema"], TH * 1.12, TH * 0.17)
-curto_w, curto_h, curto_usos = lockup(["palavra"], PH * 1.55, PH * 0.26)
+def lockup_lema(corte, alt_texto, folga, id_corte):
+    """Marca à esquerda (escala 1); à direita, só as colunas [corte] do lema, centradas na vertical."""
+    c0, c1 = corte
+    lh = ly1 - ly0
+    st = alt_texto / lh
+    xt = MW + folga
+    yt = (MH - lh * st) / 2
+    usos = (f'<defs><clipPath id="{id_corte}"><rect x="{num(c0)}" y="-2" width="{num(c1 - c0)}" height="{num(lh + 4)}"/></clipPath></defs>'
+            f'<use href="#lg-marca"/>'
+            f'<g transform="translate({num(xt - c0 * st)} {num(yt)}) scale({num(st, 4)})"><use href="#lg-lema" clip-path="url(#{id_corte})"/></g>')
+    return num(xt + (c1 - c0) * st), num(MH), usos
+
+
+# Cabeçalho com a AutoSolutions como marca principal: o símbolo e as letras do lema, sem a palavra GARC
+# (a GARC aparece só no rodapé). Largo: «AutoSolutions & Consulting»; curto (telemóvel): «AutoSolutions».
+g = grupos_de_colunas("lema")
+margem = 0.15 * (ly1 - ly0)
+texto_todo = (g[1][0] - margem, g[-2][1] + margem)
+texto_auto = (g[1][0] - margem, g[1][1] + margem)
+largo_w, largo_h, largo_usos = lockup_lema(texto_todo, MH * 0.42, MH * 0.14, "lg-corte-largo")
+curto_w, curto_h, curto_usos = lockup_lema(texto_auto, MH * 0.5, MH * 0.14, "lg-corte-curto")
 
 defs = ("".join(f'<g id="lg-{b}">{caminhos(b, var, caixa([b])[:2])}</g>' for b in ("marca", "palavra", "lema")))
 cabecalho = (
